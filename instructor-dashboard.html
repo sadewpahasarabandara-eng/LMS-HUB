@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - LMS HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-bg: #111827;
+            --main-bg: #f8fafc;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--main-bg); display: flex; min-height: 100vh; color: #1f2937; }
+
+        /* --- Sidebar --- */
+        .sidebar { width: 260px; background: var(--sidebar-bg); color: white; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 1000; overflow-y: auto; }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center; }
+        .sidebar-header img { width: 65px; height: 65px; border-radius: 50%; border: 3px solid var(--primary); padding: 2px; margin-bottom: 10px; }
+        .sidebar-header h2 { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+        
+        .nav-links { list-style: none; padding: 20px 15px; flex-grow: 1; }
+        .nav-link { display: flex; align-items: center; padding: 12px 15px; color: #9ca3af; text-decoration: none; border-radius: 12px; transition: 0.3s; font-size: 13px; margin-bottom: 5px; cursor: pointer; }
+        .nav-link i { margin-right: 15px; font-size: 16px; width: 20px; }
+        .nav-link:hover, .nav-link.active { background: rgba(67, 97, 238, 0.1); color: white; border-left: 4px solid var(--primary); }
+
+        /* --- Content Area --- */
+        .content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
+        
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 20px; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 15px; border: 1px solid #f1f5f9; }
+        .stat-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+        /* Profile Banner */
+        .profile-overview { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 25px; border-radius: 24px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; }
+
+        /* Panels */
+        .section-panel { display: none; }
+        .section-panel.active { display: block; animation: fadeIn 0.5s ease; }
+
+        /* Grids */
+        .main-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px; }
+        .mgt-card { background: white; padding: 25px; border-radius: 24px; box-shadow: var(--card-shadow); margin-bottom: 25px; border: 1px solid #f1f5f9; }
+        
+        /* Calendar Specific */
+        .calendar-dates { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; margin-top: 15px; }
+        .calendar-dates div { padding: 8px; font-size: 12px; border-radius: 8px; color: #64748b; }
+        .today { background: var(--primary) !important; color: white !important; font-weight: bold; }
+
+        /* Forms */
+        .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; font-size: 13px; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: 600; }
+
+        /* Item Lists */
+        .list-item { background: #f8fafc; padding: 15px; border-radius: 15px; margin-top: 10px; border-left: 5px solid var(--primary); position: relative; }
+        .delete-btn { position: absolute; right: 15px; top: 15px; color: var(--danger); cursor: pointer; opacity: 0.7; }
+        .delete-btn:hover { opacity: 1; }
+
+        /* --- Lesson Collection Sub-Tabs --- */
+        .lesson-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .lesson-tab-btn { padding: 15px; background: white; border: 1px solid #e2e8f0; border-radius: 15px; cursor: pointer; text-align: center; transition: 0.3s; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #64748b; }
+        .lesson-tab-btn i { font-size: 20px; color: var(--primary); }
+        .lesson-tab-btn:hover, .lesson-tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .lesson-tab-btn:hover i, .lesson-tab-btn.active i { color: white; }
+        .lesson-sub-panel { display: none; }
+        .lesson-sub-panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+        /* Lesson Card Styling */
+        .lesson-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-top: 20px; }
+        .lesson-display-card { background: white; border-radius: 18px; overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid #f1f5f9; transition: 0.3s; display: flex; flex-direction: column; }
+        .lesson-display-card:hover { transform: translateY(-5px); }
+        .lesson-thumb { width: 100%; height: 180px; object-fit: cover; }
+        .lesson-info { padding: 20px; flex-grow: 1; }
+        .lesson-tag { background: rgba(67, 97, 238, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 50px; font-size: 10px; font-weight: 700; margin-bottom: 8px; display: inline-block; }
+        .lesson-price { color: var(--success); font-weight: 700; font-size: 18px; margin-top: 10px; }
+        .lesson-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-sm { flex: 1; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; }
+
+        /* Video List in Card */
+        .mini-video-list { margin-top: 15px; border-top: 1px solid #f1f5f9; padding-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .v-item { 
+            background: #f8fafc; padding: 10px 12px; border-radius: 10px; font-size: 12px; 
+            color: #475569; display: flex; align-items: center; gap: 10px; cursor: pointer;
+            transition: 0.2s; border: 1px solid transparent;
+        }
+        .v-item:hover { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+        .v-item i { color: #ef4444; font-size: 14px; }
+
+        /* Profile Specific Styling */
+        .profile-card { max-width: 800px; margin: 0 auto; }
+        .profile-img-container { position: relative; width: 120px; height: 120px; margin: 0 auto 20px; }
+        .profile-img-container img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        /* Modal Styling */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .video-input-row { background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+
+        /* Help Card Styling */
+        .help-card { background: white; padding: 40px; border-radius: 24px; box-shadow: var(--card-shadow); text-align: center; max-width: 600px; margin: 40px auto; border: 1px solid #f1f5f9; }
+        .help-icon { font-size: 50px; color: var(--primary); margin-bottom: 20px; }
+        .whatsapp-btn { background: #25d366; color: white; padding: 15px 30px; border-radius: 15px; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; transition: 0.3s; margin-top: 20px; }
+        .whatsapp-btn:hover { background: #1eb954; transform: scale(1.05); }
+
+        /* Physical Class Specific Styling */
+        .phys-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
+        .phys-list-container { max-height: 500px; overflow-y: auto; }
+        .phys-item { background: white; padding: 15px; border-radius: 15px; margin-bottom: 10px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.3s; display: flex; gap: 15px; align-items: center; }
+        .phys-item:hover { border-color: var(--primary); box-shadow: var(--card-shadow); }
+        .phys-item.active { border-left: 5px solid var(--primary); background: #f0f4ff; }
+        .student-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #f1f5f9; }
+        .phys-thumb-mini { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="courseModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Add New Content</h3>
+            <input type="hidden" id="editKey">
+            <input type="hidden" id="targetFolder">
+            
+            <div style="margin-top: 15px;">
+                <label style="font-size: 12px; color: #64748b;">Title</label>
+                <input type="text" id="courseTitle" placeholder="උදා: 2026 AL - Theory" style="margin-bottom: 10px;">
+                
+                <label style="font-size: 12px; color: #64748b;">Subtitle</label>
+                <input type="text" id="courseSubtitle" placeholder="උදා: SFT - Upul Weerasinghe" style="margin-bottom: 10px;">
+                
+                <div class="input-group">
+                    <div>
+                        <label style="font-size: 12px; color: #64748b;">Price (Rs.)</label>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <input type="number" id="coursePrice" placeholder="4000">
+                            <label style="font-size: 10px; display: flex; align-items: center; gap: 3px; cursor: pointer;">
+                                <input type="checkbox" id="isFreeCourse" style="width: auto;" onchange="togglePriceInput('coursePrice', this)"> Free
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #64748b;">Thumbnail URL</label>
+                        <input type="text" id="courseThumb" placeholder="Image Link">
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4 style="font-size: 14px;">YouTube Videos</h4>
+                        <button type="button" class="btn-sm" style="background: var(--success); color: white; width: auto; padding: 5px 10px;" onclick="addVideoField()">+ Add Video</button>
+                    </div>
+                    <div id="videoContainer"></div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-primary" onclick="saveCourse()">Save Content</button>
+                <button class="btn-primary" style="background: #94a3b8;" onclick="closeModal('courseModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pdfModal" class="modal">
+        <div class="modal-content">
+            <h3>Add PDF/File Content</h3>
+            <input type="hidden" id="pdfEditKey">
+            <div class="input-group" style="display: block; margin-top: 15px;">
+                <label style="font-size: 12px; color: #64748b;">File Name</label>
+                <input type="text" id="pdfTitle" placeholder="උදා: Lesson 01 - Tute" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; color: #64748b;">Description</label>
+                <input type="text" id="pdfDesc" placeholder="විස්තරය" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; color: #64748b;">File Link</label>
+                <input type="text" id="pdfLink" placeholder="Paste link here" style="margin-bottom: 15px;">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="savePDF()">Save File</button>
+                <button class="btn-primary" style="background: #94a3b8;" onclick="closeModal('pdfModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="printedModal" class="modal">
+        <div class="modal-content">
+            <h3>Add Printed Tute / Paper</h3>
+            <input type="hidden" id="printedEditKey">
+            <div class="input-group" style="display: block; margin-top: 15px;">
+                <label style="font-size: 12px; color: #64748b;">Tute Name</label>
+                <input type="text" id="printedTitle" placeholder="උදා: Lesson 01 - Full Tute" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; color: #64748b;">Subtitle</label>
+                <input type="text" id="printedSubtitle" placeholder="Batch" style="margin-bottom: 10px;">
+                
+                <label style="font-size: 12px; color: #64748b;">Price (Rs.)</label>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <input type="number" id="printedPrice" placeholder="500">
+                    <label style="font-size: 11px; display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;">
+                        <input type="checkbox" id="isFreePrinted" style="width: auto;" onchange="togglePriceInput('printedPrice', this)"> Free Tute
+                    </label>
+                </div>
+
+                <label style="font-size: 12px; color: #64748b;">Google Form Link</label>
+                <input type="text" id="printedFormLink" placeholder="Link to order" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; color: #64748b;">Thumbnail Image URL</label>
+                <input type="text" id="printedThumb" placeholder="Image URL" style="margin-bottom: 15px;">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="savePrintedTute()">Save Tute</button>
+                <button class="btn-primary" style="background: #94a3b8;" onclick="closeModal('printedModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="physicalClassModal" class="modal">
+        <div class="modal-content">
+            <h3 id="pcModalTitle">පන්ති විස්තර ඇතුළත් කරන්න</h3>
+            <input type="hidden" id="pcEditKey">
+            <div class="input-group" style="display: block; margin-top: 15px;">
+                <label style="font-size: 12px; color: #64748b;">පන්තියේ නම</label>
+                <input type="text" id="pcName" placeholder="e.g. 2026 Revision - Gampaha" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; color: #64748b;">ස්ථානය</label>
+                <input type="text" id="pcLocation" placeholder="e.g. Sakya - Gampaha" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; color: #64748b;">දිනය සහ වේලාව</label>
+                <input type="text" id="pcDay" placeholder="e.g. Sunday 8.00 AM">
+                <label style="font-size: 12px; color: #64748b; margin-top:10px; display:block;">පන්තියේ පින්තූරය (URL)</label>
+                <input type="text" id="pcThumb" placeholder="Image URL" style="margin-bottom: 15px;">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="savePhysicalClass()">Save Class</button>
+                <button class="btn-primary" style="background: #94a3b8;" onclick="closeModal('physicalClassModal')">අවලංගු කරන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img id="sideLogo" src="https://via.placeholder.com/65" alt="Logo">
+            <h2 id="sideSiteName">LMS HUB</h2>
+            <p id="sideSlogan" style="font-size: 10px; color: #9ca3af;"></p>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item"><a class="nav-link active" onclick="openPanel('dashboard', this)"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="openPanel('classes', this)"><i class="fas fa-chalkboard-teacher"></i> Classes</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="openPanel('paper-marks', this)"><i class="fas fa-file-invoice"></i> Paper Marks</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="openPanel('lessons', this)"><i class="fas fa-photo-video"></i> Lesson Collection</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="openPanel('payments', this)"><i class="fas fa-wallet"></i> Payments</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="openPanel('profile', this)"><i class="fas fa-user-circle"></i> Profile</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="openPanel('help', this)"><i class="fas fa-question-circle"></i> Help</a></li>
+        </ul>
+        <div style="padding: 20px;">
+            <a class="nav-link" style="color: #ef4444;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <div>
+                <h1 style="font-size: 22px; font-weight: 700;" id="greetingText">Loading...</h1>
+                <p style="font-size: 12px; color: #64748b;" id="dateDisplay"></p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center; background: white; padding: 8px 18px; border-radius: 50px; box-shadow: var(--card-shadow);">
+                <div style="text-align: right;"><p style="font-size: 12px; font-weight: 700;" id="userName">Instructor</p><p style="font-size: 10px; color: var(--primary);" id="topSubject">Main Subject</p></div>
+                <img id="profileImg" src="https://via.placeholder.com/40" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            </div>
+        </div>
+
+        <div id="dashboard" class="section-panel active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(67, 97, 238, 0.1); color: var(--primary);"><i class="fas fa-user-graduate"></i></div>
+                    <div><h3 style="font-size: 16px;">Active</h3><p style="font-size: 11px; color: #64748b;">Students</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);"><i class="fas fa-check-circle"></i></div>
+                    <div><h3 style="font-size: 16px;">Classes</h3><p style="font-size: 11px; color: #64748b;">This Week</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);"><i class="fas fa-book-open"></i></div>
+                    <div><h3 style="font-size: 16px;">Lessons</h3><p style="font-size: 11px; color: #64748b;">Uploaded</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);"><i class="fas fa-wallet"></i></div>
+                    <div><h3 style="font-size: 16px;">Income</h3><p style="font-size: 11px; color: #64748b;">Overview</p></div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div>
+                    <div class="profile-overview">
+                        <div>
+                            <h2 id="dashSiteName" style="margin-bottom: 5px;">Welcome Back!</h2>
+                            <p id="dashSlogan" style="opacity: 0.9; font-size: 12px;"></p>
+                        </div>
+                        <i class="fas fa-award" style="font-size: 50px; opacity: 0.2;"></i>
+                    </div>
+
+                    <div class="mgt-card">
+                        <h3 style="font-size: 16px; margin-bottom: 15px;"><i class="fas fa-calendar-alt" style="color: var(--primary);"></i> Class Timetable</h3>
+                        <div class="input-group">
+                            <input type="text" id="ttDay" placeholder="දිනය">
+                            <input type="text" id="ttTime" placeholder="වේලාව">
+                            <input type="text" id="ttGrade" placeholder="ශ්‍රේණිය">
+                            <select id="ttType">
+                                <option value="Theory">Theory Class</option>
+                                <option value="Revision">Revision Class</option>
+                                <option value="Paper">Paper Class</option>
+                            </select>
+                        </div>
+                        <textarea id="ttNote" rows="2" placeholder="විශේෂ සටහන්..."></textarea>
+                        <button class="btn-primary" onclick="addTimeTable()">Add to Schedule</button>
+                        <div id="timetableList" style="margin-top: 20px; max-height: 250px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mgt-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+                            <strong id="calMonth" style="color: var(--primary);">Month</strong>
+                            <div id="clock" style="font-size: 14px; font-weight: 700; color: #64748b;">00:00:00</div>
+                        </div>
+                        <div class="calendar-dates" id="calendarDates"></div>
+                    </div>
+
+                    <div class="mgt-card">
+                        <h3 style="font-size: 16px; margin-bottom: 10px;"><i class="fas fa-bullhorn" style="color: var(--warning);"></i> Send Notices</h3>
+                        <textarea id="noticeText" rows="3" placeholder="නිවේදනය මෙතැන ලියන්න..."></textarea>
+                        <button class="btn-primary" style="background: var(--warning);" onclick="addNotice()">Post Notice</button>
+                        <div id="noticeList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="lessons" class="section-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2><i class="fas fa-photo-video"></i> Lesson Collection Management</h2>
+            </div>
+            
+            <div class="lesson-tabs">
+                <div class="lesson-tab-btn active" onclick="openSubTab('printed-tutes', this)"><i class="fas fa-print"></i> Printed Tutes</div>
+                <div class="lesson-tab-btn" onclick="openSubTab('pdf-files', this)"><i class="fas fa-file-pdf"></i> PDF Files</div>
+                <div class="lesson-tab-btn" onclick="openSubTab('lesson-packs', this)"><i class="fas fa-box-open"></i> Lesson Pack</div>
+                <div class="lesson-tab-btn" onclick="openSubTab('theory-online', this)"><i class="fas fa-desktop"></i> Theory (Online)</div>
+                <div class="lesson-tab-btn" onclick="openSubTab('paper-class', this)"><i class="fas fa-file-alt"></i> Paper Class</div>
+                <div class="lesson-tab-btn" onclick="openSubTab('physical-class-sub', this)"><i class="fas fa-users"></i> Physical Class</div>
+            </div>
+
+            <div id="theory-online" class="lesson-sub-panel">
+                <div class="mgt-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3><i class="fas fa-desktop"></i> Theory Class (Online)</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 15px;" onclick="showAddModal('theoryCourses', 'Theory Online')"><i class="fas fa-plus"></i> New Content Add</button>
+                    </div>
+                    <div class="lesson-card-grid" id="theoryList"></div>
+                </div>
+            </div>
+
+            <div id="lesson-packs" class="lesson-sub-panel">
+                <div class="mgt-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3><i class="fas fa-box-open"></i> Lesson Pack</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 15px;" onclick="showAddModal('lessonPacks', 'Lesson Pack')"><i class="fas fa-plus"></i> New Content Add</button>
+                    </div>
+                    <div class="lesson-card-grid" id="packList"></div>
+                </div>
+            </div>
+
+            <div id="paper-class" class="lesson-sub-panel">
+                <div class="mgt-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3><i class="fas fa-file-alt"></i> Paper Class</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 15px;" onclick="showAddModal('paperClasses', 'Paper Class')"><i class="fas fa-plus"></i> New Content Add</button>
+                    </div>
+                    <div class="lesson-card-grid" id="paperList"></div>
+                </div>
+            </div>
+
+            <div id="pdf-files" class="lesson-sub-panel">
+                <div class="mgt-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3><i class="fas fa-file-pdf"></i> PDF (Tutes & Papers)</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 15px; background: #ef4444;" onclick="showPDFModal()"><i class="fas fa-plus"></i> New PDF Add</button>
+                    </div>
+                    <div id="pdfListDisplay" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+
+            <div id="printed-tutes" class="lesson-sub-panel active">
+                <div class="mgt-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3><i class="fas fa-print"></i> Printed Tutes & Papers</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 15px; background: var(--success);" onclick="showPrintedModal()"><i class="fas fa-plus"></i> New Printed Add</button>
+                    </div>
+                    <div class="lesson-card-grid" id="printedList"></div>
+                </div>
+            </div>
+
+            <div id="physical-class-sub" class="lesson-sub-panel">
+                <div class="mgt-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3><i class="fas fa-users"></i> Physical Class Management</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 15px;" onclick="openAddPhysicalModal()"><i class="fas fa-plus"></i> නව පන්තියක් එක්කරන්න</button>
+                    </div>
+                    
+                    <div class="phys-grid">
+                        <div class="phys-list-container" id="physicalClassesList"></div>
+
+                        <div class="mgt-card" id="studentManagerArea" style="display: none;">
+                            <h4 id="selectedClassName">Class Name</h4>
+                            <p id="selectedClassInfo" style="font-size: 11px; color: #64748b; margin-bottom: 15px;"></p>
+                            
+                            <div style="background: #f8fafc; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                                <h5 style="font-size: 12px; margin-bottom: 10px;">නව සිසුවෙකු ඇතුළත් කරන්න</h5>
+                                <div class="input-group">
+                                    <input type="text" id="stuName" placeholder="නම">
+                                    <input type="text" id="stuPhone" placeholder="දුරකථන අංකය">
+                                </div>
+                                <label style="font-size: 11px; color: #64748b;">මෙම සිසුවාට පෙන්විය යුතු Content (Online Class) තෝරන්න:</label>
+                                <select id="stuOnlineCourse" style="margin-bottom: 10px;">
+                                    <option value="">සම්බන්ධ කළ යුතු Online පන්තිය තෝරන්න...</option>
+                                </select>
+                                <button class="btn-primary" style="background: var(--success);" onclick="addStudentToPhysical()">සිසුවා පද්ධතියට එක්කරන්න</button>
+                            </div>
+
+                            <div id="studentsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="classes" class="section-panel"><h2>My Classes</h2></div>
+        <div id="paper-marks" class="section-panel"><h2>Paper Marks</h2></div>
+        
+        <div id="payments" class="section-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="font-size: 22px;"><i class="fas fa-wallet"></i> Payment Slips Management</h2>
+            </div>
+            <div class="mgt-card">
+                <h3 style="font-size: 16px; margin-bottom: 15px;">Received Slips (Bank & Online)</h3>
+                <div id="slipsList" style="margin-top: 10px;">
+                    <p style="font-size: 13px; color: #64748b; text-align: center; padding: 20px;">No slips received yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile" class="section-panel">
+            <div class="profile-card">
+                <div class="mgt-card" style="text-align: center;">
+                    <div class="profile-img-container">
+                        <img id="profilePageImg" src="https://via.placeholder.com/120" alt="Profile">
+                    </div>
+                    <h2 id="profileNameDisplay" style="margin-bottom: 5px;">Instructor Name</h2>
+                    <p id="profileSubjectDisplay" style="color: var(--primary); font-weight: 600;">Main Subject</p>
+                    
+                    <div style="margin-top: 15px; text-align: left;">
+                        <label style="font-size: 12px; color: #64748b;">Profile Picture URL</label>
+                        <input type="text" id="profileImgUrlInput" placeholder="ඔබේ පින්තූරයේ Link එක මෙහි අලවන්න">
+                    </div>
+                </div>
+
+                <div class="mgt-card">
+                    <h3 style="font-size: 16px; margin-bottom: 20px;"><i class="fas fa-user-edit"></i> Personal Information</h3>
+                    <div class="input-group">
+                        <div>
+                            <label style="font-size: 12px; color: #64748b;">Full Name</label>
+                            <input type="text" id="editFullName">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px; color: #64748b;">Subject</label>
+                            <input type="text" id="editSubject">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <div>
+                            <label style="font-size: 12px; color: #64748b;">Phone Number</label>
+                            <input type="text" id="editPhone">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px; color: #64748b;">Email Address</label>
+                            <input type="email" id="editEmail">
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="font-size: 12px; color: #64748b;">Experience / Description</label>
+                        <textarea id="editExp" rows="3"></textarea>
+                    </div>
+
+                    <h3 style="font-size: 16px; margin: 25px 0 15px;"><i class="fas fa-globe"></i> Branding & Website</h3>
+                    <div class="input-group">
+                        <div>
+                            <label style="font-size: 12px; color: #64748b;">Institute/Site Name</label>
+                            <input type="text" id="editSiteName">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px; color: #64748b;">Slogan</label>
+                            <input type="text" id="editSlogan">
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <label style="font-size: 12px; color: #64748b;">Website Logo URL</label>
+                        <input type="text" id="editSiteLogo" placeholder="වෙබ් අඩවියේ ලෝගෝ Link එක මෙහි අලවන්න">
+                    </div>
+
+                    <div style="margin-top: 25px;">
+                        <button class="btn-primary" onclick="updateProfile()">Save Profile Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="help" class="section-panel">
+            <div class="help-card">
+                <i class="fas fa-headset help-icon"></i>
+                <h2 style="margin-bottom: 10px;">Support & Help</h2>
+                <p style="color: #64748b; font-size: 14px; line-height: 1.6;">ඔබට මෙම Dashboard එකේ යම් ගැටලුවක් ආවොත් අපව සම්බන්ධ කර ගැනීමට පහත Whatsapp Button එක Click කරන්න.</p>
+                <a href="https://wa.me/94721713880" target="_blank" class="whatsapp-btn">
+                    <i class="fab fa-whatsapp" style="font-size: 22px;"></i> Contact via WhatsApp
+                </a>
+                <p style="margin-top: 15px; font-size: 12px; color: #9ca3af;">Whatsapp number - 0721713880</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDvz6qLHKmq-pbYKS5Bw-CRwjWSOkAU14k",
+            authDomain: "lms-hub-6c44c.firebaseapp.com",
+            databaseURL: "https://lms-hub-6c44c-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "lms-hub-6c44c",
+            storageBucket: "lms-hub-6c44c.firebasestorage.app",
+            messagingSenderId: "796400753019",
+            appId: "1:796400753019:web:3845283c37a3ca6f6e45de"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const loggedInUser = localStorage.getItem("instructorUser");
+
+        // UI Functions
+        function openPanel(id, element) {
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(element) element.classList.add('active');
+            if(id === 'profile') { loadProfileData(); }
+            if(id === 'lessons') { loadOnlineClassesToDropdown(); }
+        }
+
+        function openSubTab(tabId, element) {
+            document.querySelectorAll('.lesson-sub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.lesson-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const clockEl = document.getElementById('clock');
+            if(clockEl) clockEl.innerText = now.toLocaleTimeString('en-US', { hour12: true });
+            const dateEl = document.getElementById('dateDisplay');
+            if(dateEl) dateEl.innerText = now.toLocaleDateString('si-LK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const hours = now.getHours();
+            const greet = hours < 12 ? "සුභ උදෑසනක්!" : hours < 16 ? "සුභ දහවලක්!" : "සුභ සැන්දෑවක්!";
+            const greetEl = document.getElementById('greetingText');
+            if(greetEl) greetEl.innerText = greet;
+        }
+
+        function generateCalendar() {
+            const now = new Date();
+            const month = now.getMonth(), year = now.getFullYear();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const container = document.getElementById('calendarDates');
+            if(container) {
+                document.getElementById('calMonth').innerText = now.toLocaleString('default', { month: 'long' }) + " " + year;
+                container.innerHTML = "";
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const isToday = i === now.getDate() ? "today" : "";
+                    container.innerHTML += `<div class="${isToday}">${i}</div>`;
+                }
+            }
+        }
+
+        function loadBranding() {
+            database.ref('instructors/' + loggedInUser).on('value', snap => {
+                const data = snap.val();
+                if(data) {
+                    document.getElementById('sideSiteName').innerText = data.siteName || "LMS HUB";
+                    document.getElementById('userName').innerText = data.name || "Instructor";
+                    document.getElementById('dashSiteName').innerText = "ආයුබෝවන්, " + (data.name || "Instructor");
+                    document.getElementById('topSubject').innerText = data.mainSubject || data.subject || "Subject";
+                    document.getElementById('sideSlogan').innerText = data.siteSlogan || "";
+                    document.getElementById('dashSlogan').innerText = data.siteSlogan || "";
+                    const siteLogo = data.siteLogo || "https://via.placeholder.com/65";
+                    const profImg = data.profileImage || "https://via.placeholder.com/40";
+                    document.getElementById('sideLogo').src = convertGDriveLink(siteLogo);
+                    document.getElementById('profileImg').src = convertGDriveLink(profImg);
+                }
+            });
+        }
+
+        function loadProfileData() {
+            database.ref('instructors/' + loggedInUser).once('value', snap => {
+                const data = snap.val();
+                if(data) {
+                    document.getElementById('profileNameDisplay').innerText = data.name || "Instructor";
+                    document.getElementById('profileSubjectDisplay').innerText = data.mainSubject || data.subject || "No Subject Set";
+                    document.getElementById('editFullName').value = data.name || "";
+                    document.getElementById('editSubject').value = data.mainSubject || data.subject || "";
+                    document.getElementById('editPhone').value = data.phone || "";
+                    document.getElementById('editEmail').value = data.email || "";
+                    document.getElementById('editExp').value = data.experience || "";
+                    document.getElementById('editSiteName').value = data.siteName || "";
+                    document.getElementById('editSlogan').value = data.siteSlogan || "";
+                    document.getElementById('editSiteLogo').value = data.siteLogo || "";
+                    document.getElementById('profileImgUrlInput').value = data.profileImage || "";
+                    const currentProfImg = data.profileImage || "https://via.placeholder.com/120";
+                    document.getElementById('profilePageImg').src = convertGDriveLink(currentProfImg);
+                }
+            });
+        }
+
+        function updateProfile() {
+            const updatedData = {
+                name: document.getElementById('editFullName').value,
+                mainSubject: document.getElementById('editSubject').value,
+                phone: document.getElementById('editPhone').value,
+                email: document.getElementById('editEmail').value,
+                experience: document.getElementById('editExp').value,
+                siteName: document.getElementById('editSiteName').value,
+                siteSlogan: document.getElementById('editSlogan').value,
+                siteLogo: document.getElementById('editSiteLogo').value,
+                profileImage: document.getElementById('profileImgUrlInput').value
+            };
+            database.ref('instructors/' + loggedInUser).update(updatedData)
+                .then(() => { alert("පැතිකඩ සාර්ථකව යාවත්කාලීන කරන ලදී!"); loadProfileData(); })
+                .catch(err => alert("දෝෂයක් සිදුවිය: " + err.message));
+        }
+
+    // --- FIXED GOOGLE DRIVE LINK CONVERTER ---
+function convertGDriveLink(link) {
+    // placeholder එක සඳහා වැඩ කරන අලුත් URL එකක් භාවිතා කිරීම
+    const fallbackImage = "https://placehold.co/300x160?text=No+Image";
+    
+    if (!link || link === "" || link.includes("via.placeholder.com")) return fallbackImage;
+
+    if (link.includes('drive.google.com')) {
+        let id = "";
+        if (link.includes('id=')) { 
+            id = link.split('id=')[1].split('&')[0]; 
+        } else if (link.includes('/d/')) { 
+            id = link.split('/d/')[1].split('/')[0]; 
+        }
+        // Google Drive direct link එක නිවැරදිව සෑදීම
+        return id ? `https://lh3.googleusercontent.com/u/0/d/${id}` : fallbackImage;
+    }
+    return link;
+}
+
+        function addVideoField(title = "", link = "") {
+            const container = document.getElementById('videoContainer');
+            const div = document.createElement('div');
+            div.className = "video-input-row";
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <span style="font-size: 11px; font-weight: bold; color: var(--primary);">Video Item</span>
+                    <i class="fas fa-times" style="color:var(--danger); cursor:pointer;" onclick="this.parentElement.parentElement.remove()"></i>
+                </div>
+                <input type="text" class="v-title" value="${title}" placeholder="Video Title (උදා: 01 කොටස)" style="margin-bottom: 5px; font-size: 12px;">
+                <input type="text" class="v-link" value="${link}" placeholder="YouTube Link" style="font-size: 12px;">
+            `;
+            container.appendChild(div);
+        }
+
+        function getVideosData() {
+            const videos = [];
+            document.querySelectorAll('.video-input-row').forEach(row => {
+                const title = row.querySelector('.v-title').value;
+                const link = row.querySelector('.v-link').value;
+                if(title && link) videos.push({ title, link });
+            });
+            return videos;
+        }
+
+        function togglePriceInput(inputId, checkbox) {
+            const priceInput = document.getElementById(inputId);
+            if(checkbox.checked) { priceInput.value = "0"; priceInput.disabled = true; priceInput.style.opacity = "0.5"; } 
+            else { priceInput.value = ""; priceInput.disabled = false; priceInput.style.opacity = "1"; }
+        }
+
+        function showAddModal(folder, title) {
+            document.getElementById('modalTitle').innerText = "Add New " + title;
+            document.getElementById('targetFolder').value = folder;
+            document.getElementById('editKey').value = "";
+            document.getElementById('courseTitle').value = "";
+            document.getElementById('courseSubtitle').value = "";
+            document.getElementById('coursePrice').value = "";
+            document.getElementById('coursePrice').disabled = false;
+            document.getElementById('coursePrice').style.opacity = "1";
+            document.getElementById('isFreeCourse').checked = false;
+            document.getElementById('courseThumb').value = "";
+            document.getElementById('videoContainer').innerHTML = "";
+            addVideoField();
+            document.getElementById('courseModal').style.display = 'flex';
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function saveCourse() {
+            const key = document.getElementById('editKey').value;
+            const folder = document.getElementById('targetFolder').value;
+            const isFree = document.getElementById('isFreeCourse').checked;
+            const data = {
+                title: document.getElementById('courseTitle').value,
+                subtitle: document.getElementById('courseSubtitle').value,
+                price: isFree ? "0" : document.getElementById('coursePrice').value,
+                thumb: document.getElementById('courseThumb').value || "https://via.placeholder.com/300x160",
+                videos: getVideosData()
+            };
+            if(data.title && (data.price !== "" || isFree)) {
+                if(key) database.ref(`instructors/${loggedInUser}/${folder}/${key}`).update(data);
+                else database.ref(`instructors/${loggedInUser}/${folder}`).push(data);
+                closeModal('courseModal');
+            } else { alert("විස්තර ඇතුළත් කරන්න."); }
+        }
+
+        function editCourse(folder, key, tag) {
+            database.ref(`instructors/${loggedInUser}/${folder}/${key}`).once('value', snap => {
+                const v = snap.val();
+                document.getElementById('modalTitle').innerText = "Edit " + tag;
+                document.getElementById('targetFolder').value = folder;
+                document.getElementById('editKey').value = key;
+                document.getElementById('courseTitle').value = v.title;
+                document.getElementById('courseSubtitle').value = v.subtitle;
+                if(v.price == "0" || v.price === 0) {
+                    document.getElementById('isFreeCourse').checked = true;
+                    document.getElementById('coursePrice').value = "0";
+                    document.getElementById('coursePrice').disabled = true;
+                } else {
+                    document.getElementById('isFreeCourse').checked = false;
+                    document.getElementById('coursePrice').value = v.price;
+                }
+                document.getElementById('courseThumb').value = v.thumb;
+                document.getElementById('videoContainer').innerHTML = "";
+                if(v.videos) v.videos.forEach(vid => addVideoField(vid.title, vid.link));
+                else addVideoField();
+                document.getElementById('courseModal').style.display = 'flex';
+            });
+        }
+
+        function bindList(folder, elementId, tag) {
+            database.ref(`instructors/${loggedInUser}/${folder}`).on('value', snap => {
+                const list = document.getElementById(elementId); if(!list) return;
+                list.innerHTML = "";
+                snap.forEach(c => {
+                    const v = c.val();
+                    const videoCount = v.videos ? v.videos.length : 0;
+                    
+                    let videoHtml = "";
+                    if(v.videos) {
+                        v.videos.forEach(vid => {
+                            videoHtml += `<div class="v-item" onclick="window.open('${vid.link}', '_blank')">
+                                <i class="fab fa-youtube"></i> <span>${vid.title}</span>
+                                <i class="fas fa-play-circle" style="margin-left:auto; color:var(--primary); opacity:0.6;"></i>
+                            </div>`;
+                        });
+                    }
+
+                    list.innerHTML += `<div class="lesson-display-card">
+                        <img src="${convertGDriveLink(v.thumb)}" class="lesson-thumb" onerror="this.src='https://via.placeholder.com/300x160'">
+                        <div class="lesson-info">
+                            <span class="lesson-tag">${tag}</span>
+                            <span style="float:right; font-size:10px; color:#64748b;">${videoCount} Lessons</span>
+                            <h4>${v.title}</h4>
+                            <p style="font-size:11px;">${v.subtitle}</p>
+                            <div class="lesson-price">${v.price == "0" ? "FREE" : "Rs. " + v.price}</div>
+                            
+                            <div class="mini-video-list">
+                                <p style="font-size:10px; font-weight:700; color:#94a3b8; margin-bottom:5px;">VIDEO CONTENT:</p>
+                                ${videoHtml || '<p style="font-size:11px; color:#cbd5e1; text-align:center;">No videos added yet</p>'}
+                            </div>
+
+                            <div class="lesson-actions">
+                                <button class="btn-sm" style="background:var(--primary);color:white;" onclick="editCourse('${folder}','${c.key}','${tag}')">Edit</button>
+                                <button class="btn-sm" style="background:var(--danger);color:white;" onclick="deleteItem('${folder}','${c.key}')">Remove</button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            });
+        }
+
+        // --- Physical Class Management Functions ---
+        let selectedPhysicalClassKey = null;
+
+        function openAddPhysicalModal() {
+            document.getElementById('pcModalTitle').innerText = "පන්ති විස්තර ඇතුළත් කරන්න";
+            document.getElementById('pcEditKey').value = "";
+            document.getElementById('pcName').value = "";
+            document.getElementById('pcLocation').value = "";
+            document.getElementById('pcDay').value = "";
+            document.getElementById('pcThumb').value = "";
+            document.getElementById('physicalClassModal').style.display = 'flex';
+        }
+
+        function savePhysicalClass() {
+            const key = document.getElementById('pcEditKey').value;
+            const name = document.getElementById('pcName').value;
+            const loc = document.getElementById('pcLocation').value;
+            const day = document.getElementById('pcDay').value;
+            const thumb = document.getElementById('pcThumb').value || "https://via.placeholder.com/150";
+
+            if(name && loc) {
+                const data = { name, location: loc, day, thumb };
+                if(key) {
+                    database.ref(`instructors/${loggedInUser}/physicalClasses/${key}`).update(data)
+                    .then(() => closeModal('physicalClassModal'));
+                } else {
+                    database.ref(`instructors/${loggedInUser}/physicalClasses`).push(data)
+                    .then(() => closeModal('physicalClassModal'));
+                }
+            }
+        }
+
+        function editPhysicalClass(key) {
+            database.ref(`instructors/${loggedInUser}/physicalClasses/${key}`).once('value', snap => {
+                const v = snap.val();
+                document.getElementById('pcModalTitle').innerText = "පන්තිය සංස්කරණය කරන්න";
+                document.getElementById('pcEditKey').value = key;
+                document.getElementById('pcName').value = v.name;
+                document.getElementById('pcLocation').value = v.location;
+                document.getElementById('pcDay').value = v.day;
+                document.getElementById('pcThumb').value = v.thumb || "";
+                document.getElementById('physicalClassModal').style.display = 'flex';
+                event.stopPropagation();
+            });
+        }
+
+        database.ref(`instructors/${loggedInUser}/physicalClasses`).on('value', snap => {
+            const list = document.getElementById('physicalClassesList');
+            if(!list) return;
+            list.innerHTML = "";
+            snap.forEach(c => {
+                const v = c.val();
+                list.innerHTML += `
+                    <div class="phys-item" onclick="selectPhysicalClass('${c.key}', '${v.name}', '${v.location} | ${v.day}')">
+                        <img src="${convertGDriveLink(v.thumb || 'https://via.placeholder.com/50')}" class="phys-thumb-mini" onerror="this.src='https://via.placeholder.com/50'">
+                        <div style="flex-grow:1;">
+                            <strong>${v.name}</strong>
+                            <p style="font-size:11px; color:#64748b;">${v.location} | ${v.day}</p>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:5px;">
+                            <i class="fas fa-edit" style="color:var(--primary); cursor:pointer;" onclick="editPhysicalClass('${c.key}')"></i>
+                            <i class="fas fa-trash-alt" style="color:var(--danger); cursor:pointer;" onclick="deleteItem('physicalClasses','${c.key}')"></i>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+
+        function selectPhysicalClass(key, name, info) {
+            selectedPhysicalClassKey = key;
+            document.querySelectorAll('.phys-item').forEach(el => el.classList.remove('active'));
+            const items = document.querySelectorAll('.phys-item');
+            items.forEach(item => { if(item.innerText.includes(name)) item.classList.add('active'); });
+            
+            document.getElementById('studentManagerArea').style.display = 'block';
+            document.getElementById('selectedClassName').innerText = name;
+            document.getElementById('selectedClassInfo').innerText = info;
+            loadPhysicalStudents(key);
+        }
+
+        function loadOnlineClassesToDropdown() {
+            const dropdown = document.getElementById('stuOnlineCourse');
+            dropdown.innerHTML = '<option value="">සම්බන්ධ කළ යුතු Online පන්තිය තෝරන්න...</option>';
+            database.ref(`instructors/${loggedInUser}/theoryCourses`).once('value', snap => {
+                snap.forEach(c => {
+                    dropdown.innerHTML += `<option value="${c.val().title}">${c.val().title}</option>`;
+                });
+            });
+        }
+
+        function addStudentToPhysical() {
+            const name = document.getElementById('stuName').value;
+            const phone = document.getElementById('stuPhone').value;
+            const onlineClass = document.getElementById('stuOnlineCourse').value;
+
+            if(name && phone && selectedPhysicalClassKey) {
+                const studentData = { 
+                    name, 
+                    phone, 
+                    linkedOnlineClass: onlineClass, 
+                    joinedDate: new Date().toLocaleDateString(),
+                    status: "active"
+                };
+                database.ref(`instructors/${loggedInUser}/physicalClasses/${selectedPhysicalClassKey}/students`).push(studentData)
+                .then(() => {
+                    document.getElementById('stuName').value = "";
+                    document.getElementById('stuPhone').value = "";
+                    alert("සිසුවා පන්තියට ඇතුළත් කරන ලදී!");
+                });
+            } else { alert("සිසුවාගේ නම සහ දුරකථන අංකය ඇතුළත් කරන්න."); }
+        }
+
+        function loadPhysicalStudents(classKey) {
+            database.ref(`instructors/${loggedInUser}/physicalClasses/${classKey}/students`).on('value', snap => {
+                const list = document.getElementById('studentsList');
+                list.innerHTML = '<h5 style="font-size:13px; margin: 15px 0 10px; border-bottom:1px solid #eee;">ලියාපදිංචි සිසුන්</h5>';
+                if(snap.exists()){
+                    snap.forEach(c => {
+                        const s = c.val();
+                        list.innerHTML += `
+                            <div class="student-row">
+                                <div>
+                                    <strong style="font-size:13px;">${s.name}</strong>
+                                    <p style="font-size:10px; color:#64748b;">${s.phone} | Online: <span style="color:var(--primary)">${s.linkedOnlineClass || 'None'}</span></p>
+                                </div>
+                                <div style="display:flex; gap:10px;">
+                                     <i class="fas fa-user-minus" style="color:var(--danger); cursor:pointer;" onclick="deletePhysicalStudent('${classKey}','${c.key}')"></i>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    list.innerHTML += '<p style="font-size:12px; color:#94a3b8; text-align:center;">තවමත් සිසුන් ඇතුළත් කර නැත.</p>';
+                }
+            });
+        }
+
+        function deletePhysicalStudent(classKey, studentKey) {
+            if(confirm("මෙම සිසුවා ඉවත් කිරීමට අවශ්‍යද?")) {
+                database.ref(`instructors/${loggedInUser}/physicalClasses/${classKey}/students/${studentKey}`).remove();
+            }
+        }
+
+        // --- Printed Tute Management ---
+        function showPrintedModal() {
+            document.getElementById('printedEditKey').value = "";
+            document.getElementById('printedTitle').value = "";
+            document.getElementById('printedSubtitle').value = "";
+            document.getElementById('printedPrice').value = "";
+            document.getElementById('printedPrice').disabled = false;
+            document.getElementById('isFreePrinted').checked = false;
+            document.getElementById('printedFormLink').value = "";
+            document.getElementById('printedThumb').value = "";
+            document.getElementById('printedModal').style.display = 'flex';
+        }
+
+        function savePrintedTute() {
+            const key = document.getElementById('printedEditKey').value;
+            const isFree = document.getElementById('isFreePrinted').checked;
+            const data = {
+                title: document.getElementById('printedTitle').value,
+                subtitle: document.getElementById('printedSubtitle').value,
+                price: isFree ? "0" : document.getElementById('printedPrice').value,
+                formLink: document.getElementById('printedFormLink').value,
+                thumb: document.getElementById('printedThumb').value || "https://via.placeholder.com/300x160"
+            };
+            if(data.title) {
+                if(key) database.ref(`instructors/${loggedInUser}/printedTutes/${key}`).update(data);
+                else database.ref(`instructors/${loggedInUser}/printedTutes`).push(data);
+                closeModal('printedModal');
+            }
+        }
+
+        database.ref(`instructors/${loggedInUser}/printedTutes`).on('value', snap => {
+            const list = document.getElementById('printedList'); if(!list) return;
+            list.innerHTML = "";
+            snap.forEach(c => {
+                const v = c.val();
+                let formButton = v.formLink ? `<button class="btn-sm" style="background:var(--success);color:white;" onclick="window.open('${v.formLink}', '_blank')"><i class="fas fa-external-link-alt"></i> Order Form</button>` : '';
+
+                list.innerHTML += `<div class="lesson-display-card">
+                    <img src="${convertGDriveLink(v.thumb)}" class="lesson-thumb" onerror="this.src='https://via.placeholder.com/300x160'">
+                    <div class="lesson-info">
+                        <span class="lesson-tag" style="background:rgba(16,185,129,0.1); color:var(--success);">PRINTED</span>
+                        <h4>${v.title}</h4><p>${v.subtitle}</p>
+                        <div class="lesson-price">${v.price == "0" ? "FREE" : "Rs. " + v.price}</div>
+                        <div class="lesson-actions">
+                            <button class="btn-sm" style="background:var(--primary);color:white;" onclick="editPrinted('${c.key}')">Edit</button>
+                            ${formButton}
+                            <button class="btn-sm" style="background:var(--danger);color:white;" onclick="deleteItem('printedTutes','${c.key}')">Remove</button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        });
+
+        function editPrinted(key) {
+            database.ref(`instructors/${loggedInUser}/printedTutes/${key}`).once('value', snap => {
+                const v = snap.val();
+                document.getElementById('printedEditKey').value = key;
+                document.getElementById('printedTitle').value = v.title;
+                document.getElementById('printedSubtitle').value = v.subtitle;
+                document.getElementById('printedPrice').value = v.price;
+                document.getElementById('printedFormLink').value = v.formLink || "";
+                document.getElementById('printedThumb').value = v.thumb;
+                document.getElementById('printedModal').style.display = 'flex';
+            });
+        }
+
+        // --- PDF Management ---
+        function showPDFModal() {
+            document.getElementById('pdfEditKey').value = "";
+            document.getElementById('pdfTitle').value = "";
+            document.getElementById('pdfDesc').value = "";
+            document.getElementById('pdfLink').value = "";
+            document.getElementById('pdfModal').style.display = 'flex';
+        }
+
+        function savePDF() {
+            const key = document.getElementById('pdfEditKey').value;
+            const data = { title: document.getElementById('pdfTitle').value, desc: document.getElementById('pdfDesc').value, link: document.getElementById('pdfLink').value };
+            if(data.title && data.link) {
+                if(key) database.ref(`instructors/${loggedInUser}/pdfFiles/${key}`).update(data);
+                else database.ref(`instructors/${loggedInUser}/pdfFiles`).push(data);
+                closeModal('pdfModal');
+            }
+        }
+
+        database.ref(`instructors/${loggedInUser}/pdfFiles`).on('value', snap => {
+            const list = document.getElementById('pdfListDisplay'); if(!list) return;
+            list.innerHTML = "";
+            snap.forEach(c => {
+                const v = c.val();
+                list.innerHTML += `<div class="list-item" style="border-left-color:#ef4444;">
+                    <i class="fas fa-trash-alt delete-btn" onclick="deleteItem('pdfFiles','${c.key}')"></i>
+                    <strong>${v.title}</strong><p>${v.desc}</p>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <a href="${v.link}" target="_blank" style="text-decoration: none; background: #eee; padding: 5px 10px; border-radius: 5px; font-size: 12px; color: #333;"><i class="fas fa-eye"></i> View PDF</a>
+                        <a href="${v.link}" download target="_blank" style="text-decoration: none; background: var(--primary); padding: 5px 10px; border-radius: 5px; font-size: 12px; color: white;"><i class="fas fa-download"></i> Download PDF</a>
+                    </div>
+                    <button class="btn-sm" style="margin-top:10px; display:block; max-width: 100px;" onclick="editPDF('${c.key}')">Edit</button>
+                </div>`;
+            });
+        });
+
+        function editPDF(key) {
+            database.ref(`instructors/${loggedInUser}/pdfFiles/${key}`).once('value', snap => {
+                const v = snap.val();
+                document.getElementById('pdfEditKey').value = key;
+                document.getElementById('pdfTitle').value = v.title;
+                document.getElementById('pdfDesc').value = v.desc;
+                document.getElementById('pdfLink').value = v.link;
+                document.getElementById('pdfModal').style.display = 'flex';
+            });
+        }
+
+        // --- Payments & TimeTable ---
+        database.ref(`instructors/${loggedInUser}/paymentSlips`).on('value', snap => {
+            const list = document.getElementById('slipsList'); if(!list) return;
+            list.innerHTML = "";
+            if(snap.exists()){
+                snap.forEach(c => {
+                    const v = c.val();
+                    list.innerHTML += `<div class="list-item" style="border-left-color:var(--success);">
+                        <i class="fas fa-trash-alt delete-btn" onclick="deleteItem('paymentSlips','${c.key}')"></i>
+                        <div style="display:flex; gap:15px;">
+                            <img src="${convertGDriveLink(v.slipUrl)}" style="width:70px; height:90px; object-fit:cover; border-radius:5px;" onclick="window.open('${v.slipUrl}', '_blank')" onerror="this.src='https://via.placeholder.com/70x90'">
+                            <div><strong>${v.studentName}</strong><p>Course: ${v.courseName}</p><p>Rs. ${v.amount}</p></div>
+                        </div>
+                    </div>`;
+                });
+            } else { list.innerHTML = '<p style="text-align:center; padding:20px;">No slips yet.</p>'; }
+        });
+
+        function addTimeTable() {
+            const day = document.getElementById('ttDay').value, time = document.getElementById('ttTime').value,
+                  grade = document.getElementById('ttGrade').value, type = document.getElementById('ttType').value,
+                  note = document.getElementById('ttNote').value;
+            if(day && time && grade) {
+                database.ref(`instructors/${loggedInUser}/timetable`).push({ day, time, grade, type, note })
+                .then(() => {
+                    document.getElementById('ttDay').value = ""; document.getElementById('ttTime').value = "";
+                    document.getElementById('ttGrade').value = ""; document.getElementById('ttNote').value = "";
+                });
+            }
+        }
+
+        database.ref(`instructors/${loggedInUser}/timetable`).on('value', snap => {
+            const list = document.getElementById('timetableList'); if(!list) return;
+            list.innerHTML = "";
+            snap.forEach(c => {
+                const v = c.val();
+                list.innerHTML += `<div class="list-item"><i class="fas fa-trash-alt delete-btn" onclick="deleteItem('timetable','${c.key}')"></i>
+                    <strong>${v.grade} - ${v.type}</strong><p>${v.day} | ${v.time}</p></div>`;
+            });
+        });
+
+        function addNotice() {
+            const text = document.getElementById('noticeText').value;
+            if(text) {
+                database.ref(`instructors/${loggedInUser}/notices`).push({ text, date: new Date().toLocaleDateString() });
+                document.getElementById('noticeText').value = "";
+            }
+        }
+
+        database.ref(`instructors/${loggedInUser}/notices`).on('value', snap => {
+            const list = document.getElementById('noticeList'); if(!list) return;
+            list.innerHTML = "";
+            snap.forEach(c => {
+                list.innerHTML += `<div class="list-item" style="border-left-color:var(--warning);"><i class="fas fa-times delete-btn" onclick="deleteItem('notices','${c.key}')"></i>
+                    <p>${c.val().text}</p><small>${c.val().date}</small></div>`;
+            });
+        });
+
+        function deleteItem(folder, key) {
+            if(confirm("මකා දැමීමට අවශ්‍යද?")) { database.ref(`instructors/${loggedInUser}/${folder}/${key}`).remove(); }
+        }
+
+        window.onload = () => { 
+            setInterval(updateClock, 1000); 
+            generateCalendar(); 
+            loadBranding(); 
+            bindList('theoryCourses', 'theoryList', 'THEORY');
+            bindList('lessonPacks', 'packList', 'PACK');
+            bindList('paperClasses', 'paperList', 'PAPER');
+            loadOnlineClassesToDropdown();
+        };
+
+        function logout() { localStorage.clear(); window.location.href = "instructor-login.html"; }
+    </script>
+</body>
+</html>

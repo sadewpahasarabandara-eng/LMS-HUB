@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Registration - LMS HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0073aa; 
+            --primary-gradient: linear-gradient(135deg, #0073aa 0%, #00a0d2 100%);
+            --dark: #1e2124;
+            --light-bg: #f0f4f8;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * { transition: all 0.3s ease; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; margin: 0; background-color: var(--light-bg); color: #333; overflow-x: hidden; }
+
+        /* --- Top Bar --- */
+        .top-bar {
+            background: #f8fafc;
+            padding: 8px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .top-bar-text { font-size: 14px; font-weight: 600; color: var(--dark); }
+        .top-bar-email a { text-decoration: none; color: var(--primary); font-weight: 500; font-size: 13px; }
+
+        /* --- Navigation --- */
+        nav { 
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            padding: 10px 8%; 
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo-container { display: flex; align-items: center; text-decoration: none; gap: 15px; }
+        .logo-img { height: 75px; width: auto; }
+        .brand-name { font-size: 28px; font-weight: 700; color: var(--primary); }
+
+        .nav-links { display: flex; gap: 25px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--dark); font-weight: 600; font-size: 15px; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* --- Layout --- */
+        .main-wrapper { display: flex; flex-direction: column; align-items: center; padding: 60px 20px; }
+
+        .features-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; width: 100%; max-width: 1000px; margin-bottom: 40px;
+        }
+        .mini-feature-card {
+            background: white; padding: 20px; border-radius: 15px; text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-bottom: 3px solid var(--primary);
+        }
+        .mini-feature-card i { font-size: 25px; color: var(--primary); margin-bottom: 10px; }
+        .mini-feature-card h4 { font-size: 15px; margin: 0; color: var(--dark); }
+
+        /* --- Reg Container --- */
+        .reg-container {
+            background: var(--white); padding: 40px; border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 650px;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h2 { color: var(--primary); font-weight: 700; }
+        
+        .bank-info {
+            background: #eef7ff; border: 1.5px dashed var(--primary);
+            padding: 20px; border-radius: 15px; margin-bottom: 25px; font-size: 14px;
+        }
+        .bank-info h4 { margin: 0 0 12px 0; color: var(--primary); display: flex; align-items: center; gap: 8px; font-size: 16px; }
+        .bank-info p { margin: 6px 0; color: #444; font-weight: 600; }
+        .bank-info span { font-weight: 400; color: #666; display: inline-block; width: 110px; }
+
+        .price-notice {
+            background: #fff4e5; border-left: 4px solid #ff9800;
+            padding: 12px; margin-top: 15px; border-radius: 8px; color: #b36b00; font-weight: 600;
+        }
+
+        /* --- Section Divider --- */
+        .form-section-title {
+            margin: 30px 0 20px; padding-bottom: 5px; border-bottom: 2px solid #f0f4f8;
+            color: var(--primary); font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: 'Poppins', sans-serif;
+        }
+        .form-group input:focus { border-color: var(--primary); outline: none; }
+
+        /* Password Style Update */
+        .password-input-wrapper { position: relative; }
+        .password-input-wrapper i {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; color: #666;
+        }
+        .password-hint { font-size: 11px; color: #666; margin-top: 5px; }
+
+        .file-input-container {
+            border: 2px dashed #cbd5e0; padding: 25px; text-align: center;
+            border-radius: 12px; cursor: pointer; background: #fafafa;
+        }
+        #slip-preview { max-width: 100%; height: auto; border-radius: 10px; margin-top: 15px; display: none; }
+
+        .btn-submit {
+            width: 100%; padding: 16px; background: var(--primary-gradient);
+            color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 16px;
+        }
+
+        /* --- Footer --- */
+        footer { background: var(--dark); color: #94a3b8; padding: 60px 8% 40px; text-align: center; margin-top: 80px; }
+        .footer-logo { height: 85px; width: auto; margin-bottom: 10px; }
+        .footer-brand-name { display: block; font-size: 24px; font-weight: 700; color: white; margin-bottom: 15px; }
+        .social-icons { display: flex; justify-content: center; gap: 20px; margin: 30px 0; }
+        .social-icons a { color: white; background: rgba(255,255,255,0.1); width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 50%; text-decoration: none; }
+
+        .whatsapp-float {
+            position: fixed; bottom: 30px; right: 30px; background-color: #25d366;
+            color: #FFF; border-radius: 50px; width: 60px; height: 60px;
+            display: flex; align-items: center; justify-content: center; font-size: 30px; z-index: 10000; text-decoration: none; box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<a href="https://wa.me/94721713880" class="whatsapp-float" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+<div class="top-bar">
+    <div class="top-bar-text">ශ්‍රී ලංකාවේ අධ්‍යාපනය ඩිජිටල්කරණය කරන ප්‍රමුඛතම වේදිකාව.</div>
+    <div class="top-bar-email">
+        <a href="mailto:lmshubservices@gmail.com"><i class="fas fa-envelope"></i> lmshubservices@gmail.com</a>
+    </div>
+</div>
+
+<nav>
+    <a href="index.html" class="logo-container">
+        <img src="https://i.ibb.co/F4STDt9d/logo.png" alt="LMS HUB Logo" class="logo-img">
+        <span class="brand-name">LMS HUB</span>
+    </a>
+    <div class="nav-links">
+        <a href="index.html">මුල් පිටුව</a>
+        <a href="index.html#classes">පන්ති</a>
+        <a href="index.html#reviews">අදහස්</a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <div class="features-row">
+        <div class="mini-feature-card"><i class="fas fa-shield-alt"></i><h4>ආරක්ෂිත පද්ධතිය</h4></div>
+        <div class="mini-feature-card"><i class="fas fa-clock"></i><h4>24/7 ප්‍රවේශය</h4></div>
+        <div class="mini-feature-card"><i class="fas fa-mobile-alt"></i><h4>ඕනෑම උපාංගයකින්</h4></div>
+        <div class="mini-feature-card"><i class="fas fa-headset"></i><h4>තාක්ෂණික සහාය</h4></div>
+    </div>
+
+    <div class="reg-container">
+        <div class="header">
+            <i class="fas fa-user-tie" style="font-size: 45px; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2>ගුරු ලියාපදිංචිය</h2>
+            <p>ඔබේ ගුරු ගිණුම සක්‍රීය කර ගැනීමට පහත පියවර සම්පූර්ණ කරන්න.</p>
+        </div>
+
+        <div class="bank-info">
+            <h4><i class="fas fa-university"></i> බැංකු ගිණුම් තොරතුරු</h4>
+            <p><span>බැංකුව:</span> Peoples Bank</p>
+            <p><span>ගිණුම් අංකය:</span> 184-200270006212</p>
+            <p><span>නම:</span> W.M.S. Eriyawa</p>
+            <p><span>ශාඛාව:</span> Galgamuwa</p>
+            <p style="font-weight: normal; font-size: 12px; color: #2980b9; margin-top: 12px; border-top: 1px solid #d1e9ff; padding-top: 8px;">
+                <i class="fas fa-info-circle"></i> කරුණාකර මුදල් ගෙවූ පසු රිසිට්පතෙහි ඡායාරූපයක් (Slip/Screenshot) පහතින් උඩුගත කරන්න.
+            </p>
+            <div class="price-notice">
+                <i class="fas fa-exclamation-triangle"></i> මිල ගණන් නිවැරදිව බලා ඔබගේ ගෙවීම සිදු කරන්න. (මිල ගණන් බැලීමට Home Page එකේ පැකේජ තොරතුරු කොටස භාවිතා කරන්න.)
+            </div>
+        </div>
+
+        <form id="teacherForm">
+            <div class="form-section-title"><i class="fas fa-user"></i> පුද්ගලික තොරතුරු</div>
+            <div class="form-group"><label>සම්පූර්ණ නම (Full Name)</label><input type="text" id="name" placeholder="උදා: කසුන් පෙරේරා" required></div>
+            <div class="form-group"><label>WhatsApp අංකය</label><input type="tel" id="phone" placeholder="07XXXXXXXX" maxlength="10" required></div>
+            <div class="form-group"><label>ඊමේල් ලිපිනය (Email)</label><input type="email" id="email" placeholder="example@gmail.com" required></div>
+            <div class="form-group"><label>උගන්වන විෂය (Subject)</label><input type="text" id="subject" placeholder="උදා: Physics / ICT" required></div>
+            <div class="form-group"><label>සුදුසුකම් සහ ඔබ පිළිබඳ විස්තරයක්</label><textarea id="exp" rows="3" placeholder="ඔබේ අධ්‍යාපනික සුදුසුකම් කෙටියෙන් සඳහන් කරන්න..." required></textarea></div>
+
+            <div class="form-section-title"><i class="fas fa-lock"></i> පද්ධතියට ඇතුළු වීමට අවශ්‍ය දත්ත (Login Details)</div>
+            <div class="form-group">
+                <label>පරිශීලක නාමය (Username)</label>
+                <input type="text" id="username" placeholder="පසුව ඇතුළු වීමට කැමති නමක් (උදා: kasun99)" required>
+            </div>
+            <div class="form-group">
+                <label>මුරපදය (Password)</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="password" placeholder="රහස්‍ය අංකයක් හෝ වචනයක්" required>
+                    <i class="fas fa-eye" id="togglePassword"></i>
+                </div>
+                <p class="password-hint">මුරපදය අවම වශයෙන් අක්ෂර 8 ක් විය යුතු අතර, එක් කැපිටල් අකුරක්, එක් කුඩා අකුරක් සහ අවම වශයෙන් එක් අංකයක් තිබිය යුතුය.</p>
+            </div>
+
+            <div class="form-section-title"><i class="fas fa-receipt"></i> ගෙවීම් තහවුරු කිරීම</div>
+            <div class="form-group">
+                <label>ගෙවීම් රිසිට්පත (Payment Slip)</label>
+                <div class="file-input-container" onclick="document.getElementById('slip').click()">
+                    <i class="fas fa-camera"></i>
+                    <p id="file-name">රිසිට්පත මෙතැනට Upload කරන්න</p>
+                    <input type="file" id="slip" accept="image/*" style="display:none" required onchange="previewImage(this)">
+                    <img id="slip-preview">
+                </div>
+            </div>
+            <button type="submit" class="btn-submit" id="submitBtn">ලියාපදිංචිය තහවුරු කරන්න</button>
+        </form>
+    </div>
+</div>
+
+<footer>
+    <img src="https://i.ibb.co/F4STDt9d/logo.png" alt="Footer Logo" class="footer-logo">
+    <span class="footer-brand-name">LMS HUB</span>
+    <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-tiktok"></i></a>
+        <a href="https://wa.me/94721713880"><i class="fab fa-whatsapp"></i></a>
+    </div>
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">&copy; 2026 LMS HUB Sri Lanka. All Rights Reserved.</div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDvz6qLHKmq-pbYKS5Bw-CRwjWSOkAU14k",
+        authDomain: "lms-hub-6c44c.firebaseapp.com",
+        databaseURL: "https://lms-hub-6c44c-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "lms-hub-6c44c",
+        storageBucket: "lms-hub-6c44c.firebasestorage.app",
+        messagingSenderId: "796400753019",
+        appId: "1:796400753019:web:3845283c37a3ca6f6e45de",
+        measurementId: "G-KNH4S119T7"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    const togglePassword = document.querySelector('#togglePassword');
+    const passwordField = document.querySelector('#password');
+
+    togglePassword.addEventListener('click', function () {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        this.classList.toggle('fa-eye-slash');
+    });
+
+    function previewImage(input) {
+        const preview = document.getElementById('slip-preview');
+        const fileName = document.getElementById('file-name');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                fileName.innerText = "රිසිට්පත තෝරාගෙන ඇත";
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Strong Password පරීක්ෂාව
+    function isStrongPassword(password) {
+        const minLength = 8;
+        const hasUpperCase = /[A-Z]/.test(password);
+        const hasLowerCase = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        return password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber;
+    }
+
+    document.getElementById('teacherForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const pwd = passwordField.value;
+        const username = document.getElementById('username').value.trim();
+        const phonePattern = /^(07[01245678]\d{7})$/;
+
+        // Validations
+        if (!phonePattern.test(phone)) {
+            alert("කරුණාකර නිවැරදි WhatsApp අංකයක් ලබාදෙන්න.");
+            return;
+        }
+
+        if (!isStrongPassword(pwd)) {
+            alert("ඔබේ මුරපදය දුර්වලයි! කරුණාකර අවම වශයෙන් අක්ෂර 8ක්, එක් කැපිටල් අකුරක්, එක් කුඩා අකුරක් සහ අංකයක් ඇතුළත් කරන්න.");
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "පරීක්ෂා කරමින්...";
+
+        try {
+            // Duplicate Check (Username, Email, Phone)
+            const snapshot = await database.ref('instructors').once('value');
+            let isDuplicate = false;
+            let duplicateMessage = "";
+
+            snapshot.forEach((childSnapshot) => {
+                const data = childSnapshot.val();
+                if (childSnapshot.key === username) {
+                    isDuplicate = true;
+                    duplicateMessage = "මෙම පරිශීලක නාමය (Username) දැනටමත් භාවිතා කර ඇත.";
+                } else if (data.email === email) {
+                    isDuplicate = true;
+                    duplicateMessage = "මෙම ඊමේල් ලිපිනය (Email) දැනටමත් භාවිතා කර ඇත.";
+                } else if (data.phone === phone) {
+                    isDuplicate = true;
+                    duplicateMessage = "මෙම දුරකථන අංකය (Phone Number) දැනටමත් භාවිතා කර ඇත.";
+                }
+            });
+
+            if (isDuplicate) {
+                alert(duplicateMessage);
+                submitBtn.disabled = false;
+                submitBtn.innerText = "ලියාපදිංචිය තහවුරු කරන්න";
+                return;
+            }
+
+            // Save Data
+            const teacherData = {
+                name: name,
+                phone: phone,
+                email: email,
+                subject: document.getElementById('subject').value,
+                experience: document.getElementById('exp').value,
+                username: username,
+                password: pwd,
+                status: "Pending",
+                regDate: new Date().toLocaleString()
+            };
+
+            await database.ref('instructors/' + username).set(teacherData);
+            alert("ලියාපදිංචිය සාර්ථකයි! Admin අනුමැතිය ලැබුණු පසු ඔබට Login විය හැක.");
+            window.location.href = "success.html";
+
+        } catch (error) {
+            alert("දෝෂයක් සිදුවුණා: " + error.message);
+            submitBtn.disabled = false;
+            submitBtn.innerText = "ලියාපදිංචිය තහවුරු කරන්න";
+        }
+    });
+</script>
+
+</body>
+</html>

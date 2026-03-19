@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS HUB - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0073aa;
+            --success: #28a745;
+            --warning: #ff9800;
+            --dark: #1e2124;
+            --light-bg: #f0f4f8;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--light-bg); margin: 0; padding: 20px; }
+        .admin-container { max-width: 1000px; margin: 0 auto; }
+        
+        .header { background: var(--dark); color: white; padding: 20px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h2 { margin: 0; font-size: 22px; }
+
+        .teacher-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info h4 { margin: 0 0 5px 0; color: var(--dark); }
+        .info p { margin: 0; font-size: 13px; color: #666; }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-pending { background: #fff4e5; color: #b36b00; }
+        .status-approved { background: #e6ffed; color: #1e7e34; }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Poppins';
+        }
+        .btn-approve:hover { transform: scale(1.05); opacity: 0.9; }
+        .btn-approve:disabled { background: #ccc; cursor: not-allowed; }
+
+        @media (max-width: 768px) {
+            .teacher-card { grid-template-columns: 1fr; text-align: center; }
+            .btn-approve { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <div class="header">
+        <h2><i class="fas fa-user-shield"></i> LMS HUB - ගුරු අනුමැතිය (Admin)</h2>
+        <span id="count">පූරණය වෙමින්...</span>
+    </div>
+
+    <div id="teacherList">
+        </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+
+<script>
+    // --- ඔබේ Firebase Config ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyDvz6qLHKmq-pbYKS5Bw-CRwjWSOkAU14k",
+        authDomain: "lms-hub-6c44c.firebaseapp.com",
+        databaseURL: "https://lms-hub-6c44c-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "lms-hub-6c44c",
+        storageBucket: "lms-hub-6c44c.firebasestorage.app",
+        messagingSenderId: "796400753019",
+        appId: "1:796400753019:web:3845283c37a3ca6f6e45de",
+        measurementId: "G-KNH4S119T7"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    // දත්ත ගෙන ඒම
+    database.ref('instructors').on('value', (snapshot) => {
+        const teacherList = document.getElementById('teacherList');
+        const countDisplay = document.getElementById('count');
+        teacherList.innerHTML = "";
+        
+        if (snapshot.exists()) {
+            let count = 0;
+            snapshot.forEach((childSnapshot) => {
+                const data = childSnapshot.val();
+                count++;
+                
+                const statusClass = data.status === "Approved" ? "status-approved" : "status-pending";
+                const isApproved = data.status === "Approved";
+
+                teacherList.innerHTML += `
+                    <div class="teacher-card">
+                        <div class="info">
+                            <h4>${data.name}</h4>
+                            <p><i class="fas fa-id-badge"></i> ${data.username}</p>
+                        </div>
+                        <div class="info">
+                            <p><i class="fas fa-book"></i> ${data.subject}</p>
+                            <p><i class="fab fa-whatsapp"></i> ${data.phone}</p>
+                        </div>
+                        <div>
+                            <span class="status-badge ${statusClass}">${data.status}</span>
+                        </div>
+                        <div>
+                            <button class="btn-approve" 
+                                onclick="approveTeacher('${data.username}')" 
+                                ${isApproved ? 'disabled' : ''}>
+                                ${isApproved ? 'Approved' : 'Approve'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            countDisplay.innerText = "මුළු ගුරුවරුන්: " + count;
+        } else {
+            teacherList.innerHTML = "<p style='text-align:center;'>තවමත් කිසිදු ගුරුවරයෙක් ලියාපදිංචි වී නැත.</p>";
+            countDisplay.innerText = "";
+        }
+    });
+
+    // Approve කිරීමේ function එක
+    function approveTeacher(username) {
+        if (confirm(username + " ව අනුමත කිරීමට ඔබට අවශ්‍යද?")) {
+            database.ref('instructors/' + username).update({
+                status: "Approved"
+            }).then(() => {
+                alert("ගුරුවරයා සාර්ථකව අනුමත කරන ලදී!");
+            }).catch((error) => {
+                alert("දෝෂයක්: " + error.message);
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
